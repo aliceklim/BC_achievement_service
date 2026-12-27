@@ -29,9 +29,15 @@ spring:
       group-id: achievement-service
       # Also reads what was sent before this service started for the first time
       auto-offset-reset: earliest
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 server:
   port: 8085
 
 achievements:
   topic: activity-totals
+
+# Read by notification_service
+notifications:
+  topic: notifications

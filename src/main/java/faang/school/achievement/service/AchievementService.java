@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 public class AchievementService {
     private final ActivityTotalRepository totalRepository;
     private final EarnedBadgeRepository badgeRepository;
+    private final BadgeNotifier notifier;
 
     /** Badges are never taken away, even when the total goes down again. */
     @Transactional
@@ -39,6 +40,7 @@ public class AchievementService {
             boolean isNew = badgeRepository.saveOnce(event.userId(), badge.name(), event.countedAt()) > 0;
             if (isNew) {
                 log.info("User {} earned the badge {}", event.userId(), badge);
+                notifier.tell(event.userId(), badge);
             }
         }
     }

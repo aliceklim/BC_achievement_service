@@ -36,6 +36,8 @@ class AchievementServiceTest {
     private ActivityTotalRepository totalRepository;
     @Mock
     private EarnedBadgeRepository badgeRepository;
+    @Mock
+    private BadgeNotifier notifier;
     @InjectMocks
     private AchievementService service;
 
@@ -54,6 +56,17 @@ class AchievementServiceTest {
         verify(badgeRepository).saveOnce(ALICE, "FIRST_WORDS", NOW);
         verify(badgeRepository).saveOnce(ALICE, "STORYTELLER", NOW);
         verifyNoMoreInteractions(badgeRepository);
+    }
+
+    @Test
+    void tellsOnlyAboutNewBadges() {
+        when(badgeRepository.saveOnce(ALICE, "FIRST_WORDS", NOW)).thenReturn(0);
+        when(badgeRepository.saveOnce(ALICE, "STORYTELLER", NOW)).thenReturn(1);
+
+        service.update(new ActivityTotalEvent(ActivityType.POSTS_PUBLISHED, ALICE, 10L, NOW));
+
+        verify(notifier).tell(ALICE, Badge.STORYTELLER);
+        verifyNoMoreInteractions(notifier);
     }
 
     @Test

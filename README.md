@@ -3,6 +3,7 @@
 Gives users badges, for example "Storyteller" for 10 published posts.
 
 * Other services send totals to the Kafka topic `activity-totals` (see `ActivityTotalEvent`).
+* It tells `notification_service` about each new badge.
 * All badges and their goals are in `Badge`. To add one, add a line there.
 * A badge stays, even when the total goes down again.
 * Everyone who is logged in can see earned badges. Progress is only visible to the user it is about.
