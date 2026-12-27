@@ -1,54 +1,37 @@
 spring:
+  application:
+    name: achievement_service
+
   datasource:
-    driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5432/postgres
     username: user
     password: password
 
   jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
     hibernate:
       ddl-auto: none
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
-  data:
-    redis:
-      port: 6379
-      host: localhost
-      channels:
-        achievement_chanel:
-          name: achievement_channel
-        follower_chanel:
-          name: follower_channel
-        recommendation_chanel:
-          name: recommendation_channel
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Tokens are only accepted from this Keycloak and when they are meant for our services
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/bootcamp}
+          audiences: bootcamp-api
 
-  async:
-      core-size: 5
-      max-size: 10
-      queue-capacity: 100
-      thread-name-prefix: taskExecutor-
-
-  config:
-    import: classpath:achievement/achievement.yaml
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer:
+      group-id: achievement-service
+      # Also reads what was sent before this service started for the first time
+      auto-offset-reset: earliest
 
 server:
   port: 8085
 
-logging:
-  level:
-    root: info
-
-project-service:
-  host: localhost
-  port: 8082
-
-achievement:
-  title:
-    expert: expert
+achievements:
+  topic: activity-totals
